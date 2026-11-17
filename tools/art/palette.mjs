@@ -1,0 +1,25 @@
+// The officina's pigments: one small palette shared by every sprite, so the
+// workshop reads as one painting. Ramps go dark -> light.
+export const P = {
+  ink: "#1a110c",
+  eye: "#2a1a12",
+  skin: "#e2b58c", skinS: "#c08e69", skinD: "#96684a",
+  wood1: "#33200f", wood2: "#52351f", wood3: "#74492a", wood4: "#99693c", wood5: "#c08f57",
+  wall1: "#2e231b", wall2: "#3d2f24", wall3: "#4d3c2d", wall4: "#5f4b38", wall5: "#745c44",
+  stone1: "#36322e", stone2: "#4f4943", stone3: "#6f665d", stone4: "#928779",
+  terra1: "#4e2a1d", terra2: "#6b3b28", terra3: "#8a4e34", terra4: "#ab6744",
+  marble1: "#8d8a88", marble2: "#b7b3ae", marble3: "#dbd7d0", marble4: "#f5f2ea",
+  parch1: "#9c8259", parch2: "#c9ae7e", parch3: "#e4d0a3", parch4: "#f6ebcb",
+  gold1: "#6e4c1c", gold2: "#a2742a", gold3: "#d4a24c", gold4: "#f2cf7a", gold5: "#fff2c0",
+  verm1: "#742619", verm2: "#a83625", verm3: "#d6543a", verm4: "#f08a5d",
+  ultra1: "#1c2b5e", ultra2: "#2b4590", ultra3: "#4669bd", ultra4: "#7b9fe2",
+  verd1: "#1b4335", verd2: "#2b654d", verd3: "#4a9069", verd4: "#84c398",
+  wine1: "#451628", wine2: "#69213f", wine3: "#923357", wine4: "#bd567b",
+  cream: "#e9dfc9", creamS: "#bfb08f", creamD: "#94866a",
+  grey1: "#5d564e", grey2: "#8a8178", grey3: "#b9b1a5", grey4: "#dcd6ca",
+  white: "#f6f1e6", black: "#17110d",
+  sky1: "#7fb6d8", sky2: "#aed6ec", sky3: "#def0f7",
+  hill1: "#5e8a4e", hill2: "#86ad62", hill3: "#b3cf7e", cyp: "#2c5236",
+  fire1: "#b6301b", fire2: "#ec7420", fire3: "#ffc03a", fire4: "#fff3ad",
+  iron1: "#262930", iron2: "#40454f", iron3: "#687080", iron4: "#9aa3b1",
+};
