@@ -165,11 +165,88 @@ export function layoutStations(count, left, right, width = 46, min = 58, max = 1
   return { xs, hidden: count - fit, slot };
 }
 
-/** A sub-agent that is itself one of the four masters ("pittore", "plugin:scultore"), or null. */
-export function subTrade(type) {
-  if (typeof type !== "string") return null;
-  const name = type.trim().toLowerCase().split(/[:/]/).pop();
-  return TRADES.includes(name) ? name : null;
+/**
+ * The whole wall, for a window `view` art px wide: every station gets a place. While they
+ * fit, the room is as wide as the window (the hearth goes before anyone is squeezed out);
+ * past that the room grows, hearth and all, and the window scrolls along it.
+ */
+export function layoutWall(count, left, view, hearth, min = 58, cosy = 68) {
+  const end = 4;
+  if (count * min <= view - hearth - end - left) return { ...layoutStations(count, left, view - hearth - end), width: view, hearth: view > 260 };
+  if (count * min <= view - end - left) return { ...layoutStations(count, left, view - end), width: view, hearth: false };
+  const width = left + count * cosy + hearth + end;
+  return { ...layoutStations(count, left, width - hearth - end, 46, cosy, cosy), width, hearth: true };
+}
+
+/**
+ * A sub-agent that is itself one of the four masters, or null: by its type ("pittore",
+ * "plugin:scultore"), or, when the type says nothing (a general-purpose agent), by the name
+ * it was given, if that opens with a trade ("Scultore: wave 4").
+ */
+export function subTrade(type, label) {
+  if (typeof type === "string") {
+    const name = type.trim().toLowerCase().split(/[:/]/).pop();
+    if (TRADES.includes(name)) return name;
+  }
+  const lead = typeof label === "string" ? /^[^A-Za-z]*([A-Za-z]+)(?![A-Za-z])/.exec(label)?.[1].toLowerCase() : null;
+  return TRADES.includes(lead) ? lead : null;
+}
+
+/** "wsl/t7" is terminal t7 on the machine wsl; "t7" is on this one (machine null). */
+export function addressOf(address) {
+  if (typeof address !== "string") return null;
+  const cut = address.lastIndexOf("/");
+  const machine = cut < 0 ? null : address.slice(0, cut), id = address.slice(cut + 1);
+  return machine !== "" && LOCAL_ID.test(id) ? { machine, id } : null;
+}
+
+/**
+ * What the hook wrote on another machine, asked for in one go: `sh -c DUMP officina t7 t9`
+ * prints that machine's clock, then every file of those terminals, each after a line naming
+ * it. The hook writes one line of JSON per file, so a file is always the line after its name.
+ */
+export const DUMP = [
+  'printf "@@ now %s\\n" "$(date +%s%N)"',
+  'cd "${OFFICINA_SESSIONS:-${HERDR_APP_HOME:-$HOME/.config/herdr-app}/data/officina/sessions}" 2>/dev/null || exit 0',
+  'for id in "$@"; do for f in "$id"/main.json "$id"/tool.json "$id"/sub-*.json; do',
+  '  if [ -f "$f" ]; then printf "\\n@@ %s\\n" "$f"; cat "$f"; fi',
+  "done; done",
+].join("\n");
+
+/**
+ * DUMP's output: `sessions`, a Map from terminal id to { main, tool, subs } (null: nothing
+ * written for it), and `now`, that machine's clock in ms (null if it did not say).
+ */
+export function parseDump(text, ids) {
+  const sessions = new Map(ids.map((id) => [id, null]));
+  const lines = String(text ?? "").split("\n");
+  // nanoseconds where `date` knows %N, whole seconds (taken at their middle) where it does not
+  const said = /^@@ now (\d{10,})/.exec(lines[0])?.[1] ?? null;
+  const now = said === null ? null : said.length >= 16 ? Number(said.slice(0, -6)) : Number(said) * 1000 + 500;
+  for (let i = 0; i + 1 < lines.length; i++) {
+    const m = /^@@ ([A-Za-z0-9][A-Za-z0-9_-]*)\/(main|tool|sub-[A-Za-z0-9_-]+)\.json$/.exec(lines[i]);
+    if (!m || !sessions.has(m[1])) continue;
+    const session = sessions.get(m[1]) ?? { main: null, tool: null, subs: [] };
+    sessions.set(m[1], session);
+    let data;
+    try {
+      data = JSON.parse(lines[i + 1]);
+    } catch {
+      continue;
+    }
+    if (data === null || typeof data !== "object" || Array.isArray(data)) continue;
+    if (m[2] === "main" || m[2] === "tool") session[m[2]] = data;
+    else session.subs.push({ ...data, id: m[2].slice(4) });
+  }
+  return { sessions, now };
+}
+
+const TIMES = new Set(["at", "startedAt", "endedAt"]);
+/** The same thing with every time in it moved by `ms`: another machine's clock is not this one's. */
+export function shiftTimes(value, ms) {
+  if (Array.isArray(value)) return value.map((v) => shiftTimes(v, ms));
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, TIMES.has(k) && typeof v === "number" ? v + ms : shiftTimes(v, ms)]));
 }
 
 /**

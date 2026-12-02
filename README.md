@@ -55,6 +55,17 @@ E os **sub-agentes** entram como garzoni, cada um com o adereço do que foi faze
 
 Clicar em um mestre, na bancada ou na placa leva o foco para aquele agente. Clicar em um garzone que é um terminal do Herdr (`hc run`) abre uma espiada nele.
 
+### Uma oficina mais comprida que a janela
+
+Toda bancada tem lugar. Enquanto couberem na janela, a sala tem a largura dela (a lareira some antes de alguém ficar apertado). Quando não cabem mais, a sala cresce para a direita, com a lareira lá no fim, e a janela passa a **rolar** ao longo da parede:
+
+- a **roda do mouse** sobre a oficina (para cima e para baixo, ou de lado no trackpad) anda pela sala;
+- em cada borda aparece um **contador** de quem está fora de vista daquele lado (`‹ 2 ●●`), com um ponto na cor do estado de cada um; a borda fica laranja se algum deles está chamando por você. Clicar no contador anda uma janela para aquele lado;
+- quando o foco passa para um agente que está fora de vista, a sala vira para ele sozinha;
+- `herdr-app do officina.destra` e `officina.sinistra` fazem o mesmo que os contadores. Para ter isso no teclado, em `keys.json`: `"alt-right": "officina:destra"`, `"alt-left": "officina:sinistra"`.
+
+Quem está fora de vista não anima nem mantém o relógio da cena rodando.
+
 ## Instalação
 
 Precisa do **app Herdr** 0.1.16 ou mais novo (`herdr-app --version`). Node só é necessário para a ponte de hooks e para redesenhar a arte. Funciona com qualquer agente que o Herdr reconheça; a ponte existe para Claude Code, Codex e Cursor.
@@ -67,7 +78,7 @@ herdr-app check ~/.config/herdr-app/mods/officina
 herdr-app do layout.switch --name officina
 ```
 
-`install.sh` copia três coisas para `~/.config/herdr-app` (ou `$HERDR_APP_HOME`) e não toca em mais nada:
+`install.sh` copia três coisas para `~/.config/herdr-app` (ou `$HERDR_APP_HOME`) e não toca em mais nada. No **WSL**, onde o app é um programa do Windows, os dois scripts de instalação acham sozinhos a pasta dele no perfil do Windows (`/mnt/c/Users/<você>/.config/herdr-app`):
 
 - `layouts/officina.json` (e sua miniatura `officina.png`)
 - `mods/officina/` (o mod, as folhas de sprites, a fonte Cinzel, o hook)
@@ -145,8 +156,11 @@ Se o Ingegnere orquestra o Pittore e o Scultore em segundo plano, cada um deles 
 Vale para as três formas de orquestrar. As duas primeiras precisam da ponte de hooks:
 
 - um **sub-agente** cujo tipo é `pittore`, `scultore`, `ingegnere` ou `inventore`: a ferramenta `Agent` do Claude Code, um agente de `.cursor/agents/` no Cursor, um papel com esse nome no Codex;
+- um **sub-agente de qualquer tipo cujo nome começa com um dos quatro ofícios**: `Agent` com `subagent_type: general-purpose` e a descrição `Scultore: wave 4`. Serve para quando o tipo não diz nada, por exemplo um agente genérico a quem se pediu para trabalhar como o Scultore;
 - uma **segunda sessão aberta de dentro da primeira**, no mesmo terminal: `claude --agent scultore -p "..."` ou `codex exec "..."` rodando em um comando de shell;
 - um **terminal filho do Herdr**: `hc run -- claude --agent pittore`.
+
+No Claude Code um sub-agente não pode ter sub-agentes: quem chama o Scultore e o Pittore é sempre a sessão principal (o Ingegnere, ou um Claude sem ofício, cuja placa então diz `via Claude Code`), e cada um que ela chama ganha a própria bancada, quantos forem.
 
 Sub-agentes de qualquer outro tipo continuam sendo garzoni, e os garzoni de um mestre orquestrado ficam ao lado dele, não do Ingegnere. O mestre que orquestra permanece na oficina enquanto alguém que ele mandou ainda estiver trabalhando, mesmo depois de o turno dele acabar.
 
@@ -213,9 +227,11 @@ Receitas rápidas:
 
 ## Limites e cuidados
 
-- Cabem cerca de cinco bancadas em 1600 px de largura. As que não cabem aparecem como `+N in piazza`; recolher a barra lateral abre espaço. A lareira some antes de uma bancada ficar de fora.
+- Cabem cerca de cinco bancadas em 1600 px de largura. A partir daí a sala rola (veja acima); a lareira some antes de a sala começar a rolar, e volta no fim dela.
 - No máximo seis garzoni por mestre.
-- Agentes em outra máquina (`vps/t7`) aparecem e reagem ao estado, mas sem ferramentas nem garzoni: a ponte só existe na máquina local.
+- Agentes em **outra máquina** (`wsl/t7`, `vps/t7`) têm ferramentas, garzoni e mestres orquestrados como os locais, desde que a ponte esteja ligada **naquela máquina**: o hook escreve lá, em `~/.config/herdr-app/data/officina/sessions/`, e o mod pergunta por esses arquivos com um único `sh` por máquina, uma vez por segundo enquanto alguém de lá está trabalhando e a janela está visível (a cada 15 s no resto do tempo). Por isso a ferramenta aparece com até um segundo de atraso, em vez de na hora como na máquina local. O WSL é o caso comum: o app roda no Windows, os agentes no WSL, e o hook instalado em `/mnt/c/...` já basta. Em um servidor, copie `mods/officina/hook/` para `~/.config/herdr-app/mods/officina/hook/` de lá e rode `install-hooks.mjs` lá (testado só com o WSL).
+- O relógio da outra máquina não é o desta (o do WSL chega a andar um minuto fora). O mod mede a diferença a cada pergunta e a desconta dos horários que o hook escreveu.
+- Um sub-agente de quem não se ouve nada há uma hora é dado por terminado, mesmo que o arquivo dele tenha ficado para trás (uma sessão interrompida não se despede).
 - A cena só se mexe quando alguém está trabalhando ou esperando por você **e** a janela do Herdr está em primeiro plano. Com todos os agentes parados, ou com a janela em segundo plano, ela não redesenha nada. Isso importa onde o Herdr desenha por software (WSL sem GPU, por exemplo), porque cada redesenho da janela é caro lá.
 - O bloco da oficina tem altura fixa (288 px reais): o mod o reajusta sozinho quando o zoom muda. Para liberar essa altura, `herdr-app do layout.toggle --id officina`.
 - Os clones de `main` são da versão 0.1.16 do Herdr. Depois de uma atualização do app, rode `herdr-app check` de novo.

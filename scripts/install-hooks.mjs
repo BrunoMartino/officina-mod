@@ -16,12 +16,30 @@
 // The hook itself is mods/officina/hook/officina-hook.mjs in the Herdr app's home:
 // run scripts/install.sh before this. Sessions already open keep their old hooks;
 // the ones you start afterwards report to the officina.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 const MARK = "officina-hook.mjs";
-const home = process.env.HERDR_APP_HOME || path.join(os.homedir(), ".config/herdr-app");
+
+/** The app's home. Under WSL the app is a Windows program, and its home is in the Windows profile. */
+function appHome() {
+  if (process.env.HERDR_APP_HOME) return process.env.HERDR_APP_HOME;
+  const own = path.join(os.homedir(), ".config/herdr-app");
+  // the app writes AGENTS.md into its home on every start; the hook's data/ folder alone is not one
+  if (fs.existsSync(path.join(own, "AGENTS.md")) || process.platform !== "linux") return own;
+  try {
+    const quiet = { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 };
+    const profile = execFileSync("cmd.exe", ["/c", "echo %USERPROFILE%"], { ...quiet, cwd: "/mnt/c" }).trim();
+    const there = path.join(execFileSync("wslpath", [profile], quiet).trim(), ".config/herdr-app");
+    if (fs.existsSync(path.join(there, "AGENTS.md"))) return there;
+  } catch {
+    // not WSL
+  }
+  return own;
+}
+const home = appHome();
 const script = path.join(home, "mods/officina/hook", MARK);
 const command = `node "${script}"`;
 const mine = (text) => typeof text === "string" && text.includes(MARK);
