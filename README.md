@@ -68,7 +68,7 @@ Quem está fora de vista não anima nem mantém o relógio da cena rodando.
 
 ## Instalação
 
-Precisa do **app Herdr** 0.1.16 ou mais novo (`herdr-app --version`). Node só é necessário para a ponte de hooks e para redesenhar a arte. Funciona com qualquer agente que o Herdr reconheça; a ponte existe para Claude Code, Codex e Cursor.
+Precisa do **app Herdr** 0.1.20 ou mais novo (`herdr-app --version`). Node só é necessário para a ponte de hooks e para redesenhar a arte. Funciona com qualquer agente que o Herdr reconheça; a ponte existe para Claude Code, Codex e Cursor.
 
 ```sh
 git clone https://github.com/<seu-usuario>/herdr-mod-oficina.git
@@ -177,7 +177,7 @@ Entra um elenco completo em um ciclo de 66 segundos: o Ingegnere chega e põe o 
 ## O que tem no repositório
 
 ```
-layouts/officina.json       a janela: a layout "main" do Herdr com a oficina entre as abas e os terminais
+layouts/officina.json       a janela: a layout "main" do Herdr com a oficina acima das abas e dos terminais
 layouts/officina.png        miniatura que aparece nas configurações
 themes/officina.json        as cores: nogueira, pergaminho, ouro, lápis-lazúli, vermelhão
 mods/officina/
@@ -234,7 +234,7 @@ Receitas rápidas:
 - Um sub-agente de quem não se ouve nada há uma hora é dado por terminado, mesmo que o arquivo dele tenha ficado para trás (uma sessão interrompida não se despede).
 - A cena só se mexe quando alguém está trabalhando ou esperando por você **e** a janela do Herdr está em primeiro plano. Com todos os agentes parados, ou com a janela em segundo plano, ela não redesenha nada. Isso importa onde o Herdr desenha por software (WSL sem GPU, por exemplo), porque cada redesenho da janela é caro lá.
 - O bloco da oficina tem altura fixa (288 px reais): o mod o reajusta sozinho quando o zoom muda. Para liberar essa altura, `herdr-app do layout.toggle --id officina`.
-- Os clones de `main` são da versão 0.1.16 do Herdr. Depois de uma atualização do app, rode `herdr-app check` de novo.
+- Os clones de `main` são da versão 0.1.20 do Herdr. Depois de uma atualização do app, rode `herdr-app check` de novo.
 
 ## Publicar na galeria do Herdr
 

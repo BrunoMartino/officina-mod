@@ -6,8 +6,8 @@ A Renaissance workshop above your terminals. Every agent is a master at his stat
 
 **What you see:**
 
-- **The window** is Herdr's own `main` layout (sidebar with spaces and agents, tab bar, panes as cards, Files and Changes, status bar) in the theme `officina`: walnut `#1b1410`, parchment text `#e6d8b8`, gold accent `#d4a24c`, lapis `#7fa3e6` for working, vermilion `#f08a5d` for blocked, verdigris `#86c79a` for done. Pane radius 4.
-- **The workshop** is one band across the work column, between the tab bar and the panes, 288 real pixels tall at any zoom (72 art pixels at 4 pixels each). Pixel art, drawn in whole pixels.
+- **The window** is Herdr's own `main` layout (sidebar with spaces and agents; tab, pane header and program as one surface; Files and Changes; no status row) in the theme `officina`: walnut `#1b1410`, parchment text `#e6d8b8`, gold accent `#d4a24c`, lapis `#7fa3e6` for working, vermilion `#f08a5d` for blocked, verdigris `#86c79a` for done.
+- **The workshop** is one band across the top of the work column, above the tab bar and the panes, 288 real pixels tall at any zoom (72 art pixels at 4 pixels each). Pixel art, drawn in whole pixels.
 - **The room**, left to right: an arched door onto a street with Brunelleschi's dome; then wall tiles 120 art px wide that repeat (a window on Tuscan hills with shelves of pigment and a pinned study of a man in a circle; a bookcase and tools on pegs; a gilt-framed painting and a brick niche); a stone hearth 76 art px wide closing the right end. A dark beam along the top, a terracotta floor 20 art px deep.
 - **Stations** stand along the wall, one per agent, 46 art px wide, each 58 to 112 art px from the next. Every agent has one: when they no longer fit the window, the room grows to the right (68 art px a station, the hearth at its far end) and the window scrolls along it. Which station depends on the agent's trade:
   - `pittore`: an easel. `scultore`: a marble block on a stand. `ingegnere`: a drawing board with a plumb line. `inventore`: a bench with a flying machine. Anyone else: a writing desk.
@@ -35,7 +35,7 @@ A Renaissance workshop above your terminals. Every agent is a master at his stat
 
 **Built from:**
 
-- Layout `layouts/officina.json`: a clone of `main` 0.1.16 with `"theme": "officina"`, pane `radius` 4, and one block added to column `work` between `tabs` and `work-body`: `{ "id": "officina", "type": "block", "size": { "px": 288 }, "min": 28, "content": { "mod": "officina", "props": { "block": "officina" } } }`. Shipped mods used: `workspace-chrome`, `spaces`, `agents`, `tabs`, `pane`, `files`, `changes`, `workspace-status`.
+- Layout `layouts/officina.json`: a clone of `main` 0.1.20 (the 0.1.19 look: tab, pane header and program are one surface, no status row) with `"theme": "officina"`, and one block added at the top of column `work`, above `tabs`, so the tab still joins its sheet: `{ "id": "officina", "type": "block", "size": { "px": 288 }, "min": 28, "content": { "mod": "officina", "props": { "block": "officina" } } }`. Shipped mods used: `sheet-side`, `sheet-tabs`, `sheet-pane`, `files`, `changes`.
 - Theme `themes/officina.json`.
 - Mod `officina` (`place: none`), one role. Props: `block` (its own node id, so it can size itself), `scale` (pixels per art pixel, default 4), `fit: false` (leave the block's height alone), `prova: true` (open in rehearsal).
   - `main.js` keeps two maps, masters by terminal address and garzoni by `master/sub`, each with a walk `{from, to, t0, dur}` at 38 ms per art pixel. A walk is one `left` change with `.transition("left", { duration, easing: "linear" })`; the mod only picks the walking frames meanwhile. Entering and leaving fade with `.transition("opacity", 260)` at the door (x 24).
@@ -82,7 +82,7 @@ A Renaissance workshop above your terminals. Every agent is a master at his stat
 - The hook only reaches Claude Code sessions started after it was installed, and it must be installed on the machine the agent runs on: without it there, an agent on another machine shows its state but no tools and no garzoni.
 - The hook keeps a tool's name and one short word of its target (a file's name without its folder, the first 40 characters of a command, a search pattern, a URL's host) in files only you can read. It never reads the conversation.
 - The piece on a station is remembered in the mod's `localStorage`, so a finished piece survives a restart; a piece in progress is timed from the tab's `working_since`.
-- The clone of `main` is of Herdr 0.1.16. Re-check after an app update.
+- The clone of `main` is of Herdr 0.1.20. Re-check after an app update.
 
 **Done when:**
 
