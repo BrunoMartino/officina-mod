@@ -3,7 +3,7 @@ import zlib from "node:zlib";
 
 const cache = new Map();
 /** "#rrggbb" | "#rrggbbaa" | [r,g,b,a] -> [r,g,b,a] */
-export function rgba(c) {
+function rgba(c) {
   if (c == null) return null;
   if (Array.isArray(c)) return c;
   let v = cache.get(c);
@@ -13,25 +13,6 @@ export function rgba(c) {
     cache.set(c, v);
   }
   return v;
-}
-
-/** Linear mix of two colors, t in 0..1. */
-export function mix(a, b, t) {
-  const x = rgba(a), y = rgba(b);
-  return [0, 1, 2, 3].map((i) => Math.round(x[i] + (y[i] - x[i]) * t));
-}
-export const alpha = (c, a) => { const v = rgba(c); return [v[0], v[1], v[2], Math.round(a * 255)]; };
-
-/** Deterministic random numbers (textures must not change between builds). */
-export function rng(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 export class Img {
@@ -122,19 +103,20 @@ export class Img {
     return this;
   }
 
-  /** A dark edge around everything opaque (4 neighbours), so sprites read on any wall. */
-  outline(c) {
-    const src = this.d.slice(), w = this.w, h = this.h;
-    const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] > 200;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (src[(y * w + x) * 4 + 3] > 0) continue;
-      if (op(x - 1, y) || op(x + 1, y) || op(x, y - 1) || op(x, y + 1)) this.set(x, y, c);
-    }
-    return this;
+  /** A copy that shares nothing with this one. */
+  copy() {
+    const out = new Img(this.w, this.h);
+    out.d.set(this.d);
+    return out;
   }
 
   flipped() {
     return new Img(this.w, this.h).blit(this, 0, 0, { flip: true });
+  }
+
+  /** A copy `n` rows higher in the same frame: a breath, a nod, the passing step of a walk. */
+  raised(n = 1) {
+    return new Img(this.w, this.h).blit(this, 0, -n);
   }
 
   scaled(k) {

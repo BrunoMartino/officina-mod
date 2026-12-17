@@ -1,0 +1,6 @@
+garzone-broadsword 1152 864 4242
+master-pittore-extra 1344 768 4242
+master-scultore-extra 1344 768 4242
+master-ingegnere-extra 1344 768 4242
+master-inventore-extra 1344 768 4242
+master-artigiano-extra 1344 768 4242

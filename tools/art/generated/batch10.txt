@@ -1,0 +1,3 @@
+decor-cloth 1344 768 4242
+decor-studies 1344 768 4242
+decor-craft 1344 768 4242

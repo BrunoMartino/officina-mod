@@ -1,56 +1,39 @@
-// Draws everything and writes it where the mod reads it:
+// Builds everything and writes it where the mod reads it (cast, stations and room are cut
+// from the generated sheets by magna.mjs; signs and the lily are drawn by props.mjs):
 //   mods/officina/art/*.png   sheets, at EXPORT pixels per art pixel
 //   mods/officina/sprites.js  where each frame is and how long it shows
-// Run: node tools/art/build.mjs [--mock]
+// Run: node tools/art/build.mjs [--mock] [--mock-long]
 import fs from "node:fs";
 import path from "node:path";
 import { Img, sheet } from "./px.mjs";
-import { P } from "./palette.mjs";
-import { master, garzone, ROLES, FW, FH, GW, GH } from "./rig.mjs";
-import { masterAnims, garzoneAnims, PROPS } from "./anim.mjs";
-import { STATIONS, SW, SH2, signs, SIGNS, BW, BH, giglio } from "./props.mjs";
-import { TILES, hearthFrames, TW, TH, FLOOR_TOP, HEARTH_W } from "./bg.mjs";
+import { TRADES, FW, FH, GW, GH, MASTER_FOOT, GARZONE_FOOT } from "./rig.mjs";
+import { FINE, LOOKS, masterSet, garzoneSet, garzoneTable, GARZONE_COLS, PROPS, stationSet, room, TILE_NAMES, tileAt, decorSet, decorPlans, decorPlan } from "./magna.mjs";
+import { SW, SH2, signs, SIGNS, BW, BH, giglio } from "./props.mjs";
+import { TW, TH, HEARTH_W } from "./bg.mjs";
 
 const EXPORT = 4, OUT = "mods/officina/art", COLS = 8;
 fs.mkdirSync(OUT, { recursive: true });
 const save = (name, img, k = EXPORT) => fs.writeFileSync(path.join(OUT, name), img.scaled(k).png());
 
-// An artigiano is anyone without a named trade; three coats, so a room of them isn't a row of twins.
-const LOOKS = {
-  pittore: ROLES.pittore, scultore: ROLES.scultore, ingegnere: ROLES.ingegnere, inventore: ROLES.inventore, artigiano: ROLES.artigiano,
-  artigiano2: { ...ROLES.artigiano, tunic: [P.iron2, P.iron3, P.iron4], capColor: [P.wine1, P.wine2, P.wine3], belt: P.gold2 },
-  artigiano3: { ...ROLES.artigiano, tunic: ["#46522a", "#66763a", "#8c9c55"], capColor: [P.gold1, P.gold2, P.gold3], belt: P.wood2 },
-};
-
+// The cast comes from generated pose sheets, cut onto a grid FINE times finer than the room's
+// logical one (magna.mjs). A fine frame written at EXPORT / FINE is as large on disk as before,
+// so the mod draws it where and as big as it always did.
+const save2 = (name, img) => save(name, img, EXPORT / FINE);
 const built = {};
 const masterTable = {};
-for (const [name, look] of Object.entries(LOOKS)) {
-  const trade = name.replace(/\d+$/, ""), anims = masterAnims(trade), frames = [], seen = new Map(), table = {};
-  for (const [anim, steps] of Object.entries(anims)) {
-    table[anim] = steps.map(([pose, ms]) => {
-      const key = JSON.stringify(pose);
-      if (!seen.has(key)) { seen.set(key, frames.length); frames.push(master(look, pose)); }
-      return [seen.get(key), ms];
-    });
-  }
-  if (frames.length > COLS * 5) throw new Error(`${name}: ${frames.length} frames`);
-  while (frames.length < COLS * 5) frames.push(new Img(FW, FH));
-  built[name] = frames;
+for (const look of LOOKS) {
+  const { trade, frames, table } = masterSet(look, { fw: FW * FINE, fh: FH * FINE, foot: MASTER_FOOT * FINE });
+  if (frames.length > COLS * 5) throw new Error(`${look}: ${frames.length} frames`);
+  while (frames.length < COLS * 5) frames.push(new Img(FW * FINE, FH * FINE));
+  built[look] = frames;
   masterTable[trade] = table;
-  save(`master-${name}.png`, sheet(frames, COLS, FW, FH));
+  save2(`master-${look}.png`, sheet(frames, COLS, FW * FINE, FH * FINE));
 }
 
-const garzoneTable = {};
 const garzoni = {};
-for (const role of Object.keys(ROLES)) {
-  const frames = [];
-  PROPS.forEach((prop, row) => {
-    const a = garzoneAnims(prop), list = [...a.walk, ...a.walkL, ...a.work];
-    garzoneTable[prop] = { row, walk: a.walk.map(([, ms], i) => [i, ms]), walkL: a.walkL.map(([, ms], i) => [4 + i, ms]), work: a.work.map(([, ms], i) => [8 + i, ms]) };
-    for (const [pose] of list) frames.push(garzone(role, pose, Object.keys(ROLES).indexOf(role) + row));
-  });
-  garzoni[role] = frames;
-  save(`garzone-${role}.png`, sheet(frames, 12, GW, GH));
+for (const role of TRADES) {
+  garzoni[role] = garzoneSet(role, { gw: GW * FINE, gh: GH * FINE, foot: GARZONE_FOOT * FINE });
+  save2(`garzone-${role}.png`, sheet(garzoni[role], GARZONE_COLS, GW * FINE, GH * FINE));
 }
 
 const stations = {};
@@ -64,51 +47,125 @@ const shade = (img) => {
   }
   return out;
 };
-for (const [role, fn] of Object.entries(STATIONS)) {
-  stations[role] = [0, 1, 2, 3, 4].map(fn);
+for (const role of TRADES) {
+  stations[role] = stationSet(role, { sw: SW * FINE, sh: SH2 * FINE });
   // second row: the same five in shadow, for a station whose master has gone home
-  save(`station-${role}.png`, sheet([...stations[role], ...stations[role].map(shade)], 5, SW, SH2));
+  save2(`station-${role}.png`, sheet([...stations[role], ...stations[role].map(shade)], 5, SW * FINE, SH2 * FINE));
 }
 const signFrames = signs();
 save("signs.png", sheet(signFrames, SIGNS.length, BW, BH));
-const tiles = Object.fromEntries(Object.entries(TILES).map(([k, fn]) => [k, fn()]));
-for (const [k, img] of Object.entries(tiles)) save(`tile-${k}.png`, img);
-const hearth = hearthFrames();
-hearth.forEach((img, i) => save(`hearth-${i}.png`, img));
+// The generated walls put the floor a little lower than the drawn ones did.
+const FLOOR_ROW = 56;
+const { tiles, hearth } = room({ tw: TW * FINE, th: TH * FINE, floorTop: FLOOR_ROW * FINE, hearthW: HEARTH_W * FINE });
+for (const [k, img] of Object.entries(tiles)) save2(`tile-${k}.png`, img);
+hearth.forEach((img, i) => save2(`hearth-${i}.png`, img));
 save("giglio.png", giglio());
+
+// What hangs on the walls: one sheet of pieces, each at the top left of a cell as large as the largest,
+// and every tile's plan of them, which the mod reads as it lays the tiles.
+const DECOR_COLS = 8, decorPieces = decorSet(), decorPlanOf = decorPlans(decorPieces);
+const decorCell = { cw: Math.max(...decorPieces.map((p) => p.w)), ch: Math.max(...decorPieces.map((p) => p.h)) };
+save2("decor.png", sheet(decorPieces.map((p) => p.frame), DECOR_COLS, decorCell.cw * FINE, decorCell.ch * FINE));
+const decorTable = {
+  cols: DECOR_COLS, rows: Math.ceil(decorPieces.length / DECOR_COLS), ...decorCell,
+  pieces: Object.fromEntries(decorPieces.map(({ name, w, h }, frame) => [name, { frame, w, h }])),
+  plans: decorPlanOf,
+};
 
 const manifest = `// Written by tools/art/build.mjs: where each frame is and how long it shows. Do not edit.
 export const EXPORT = ${EXPORT};
-export const MASTER = ${JSON.stringify({ fw: FW, fh: FH, cols: COLS, rows: 5, foot: 41, looks: Object.keys(LOOKS), anims: masterTable })};
-export const GARZONE = ${JSON.stringify({ gw: GW, gh: GH, cols: 12, rows: PROPS.length, foot: 27, props: garzoneTable })};
+export const MASTER = ${JSON.stringify({ fw: FW, fh: FH, cols: COLS, rows: 5, foot: MASTER_FOOT, looks: LOOKS, anims: masterTable })};
+export const GARZONE = ${JSON.stringify({ gw: GW, gh: GH, cols: GARZONE_COLS, rows: PROPS.length, foot: GARZONE_FOOT, props: garzoneTable })};
 export const STATION = ${JSON.stringify({ sw: SW, sh: SH2, stages: 5, rows: 2 })};
 export const SIGN = ${JSON.stringify({ bw: BW, bh: BH, kinds: SIGNS })};
-export const ROOM = ${JSON.stringify({ tw: TW, th: TH, floorTop: FLOOR_TOP, hearthW: HEARTH_W, tiles: Object.keys(TILES) })};
+export const ROOM = ${JSON.stringify({ tw: TW, th: TH, floorTop: FLOOR_ROW, hearthW: HEARTH_W, tiles: TILE_NAMES })};
+export const DECOR = ${JSON.stringify(decorTable)};
 `;
 fs.writeFileSync("mods/officina/sprites.js", manifest);
 const bytes = fs.readdirSync(OUT).reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
 console.log(`${fs.readdirSync(OUT).length} files, ${(bytes / 1024).toFixed(0)} KB in ${OUT}`);
 
-// ---- a mock of the room, to judge the whole picture before the app draws it
-if (process.argv.includes("--mock")) {
-  const W = 400, scene = new Img(W, TH), order = ["door", "windowed", "shelves", "niche"];
-  for (let x = 0, i = 0; x < W; x += TW, i++) scene.blit(tiles[order[i % order.length]], x, 0);
-  scene.blit(hearth[1], W - HEARTH_W, 0);
-  const FLOOR = 61, STAND = { pittore: -2, scultore: 0, ingegnere: -4, inventore: 1, artigiano: 5 };
-  const frame = (role, anim, i) => built[role][masterTable[role.replace(/\d+$/, "")][anim][i][0]];
-  const put = (role, x, stage, anim, i, signKind, kids = []) => {
-    scene.blit(stations[role.replace(/\d+$/, "")][stage], x, FLOOR + 1 - SH2);
-    kids.forEach(([prop, dx, front, f], n) => scene.blit(garzoni[role.replace(/\d+$/, "")][garzoneTable[prop].row * 12 + f], x + dx - GW / 2, (front ? 65 : 59) - 27));
-    const cx = x + STAND[role.replace(/\d+$/, "")];
-    scene.blit(frame(role, anim, i), cx - FW / 2, FLOOR - 41);
-    if (signKind) scene.blit(signFrames[SIGNS.indexOf(signKind)], cx - 8, FLOOR - 41 - 11);
+// ---- mocks of the room, to judge the whole picture before the app draws it
+// Laid out in logical pixels like the mod, drawn on the fine grid, in the mod's order from back to front.
+//   --mock        preview/mock-scene.png: a room of ordinary length at work
+//   --mock-long   preview/mock-long.png and mock-wall.png: a room long enough for every tile to come twice,
+//                 at work and empty, to judge what hangs on the walls
+const F = FINE;
+// the rows of the logical grid where feet stand, as in the mod (main.js: FLOOR and ROWS)
+const FLOOR = 65, ROW_BACK = 62, ROW_FRONT = 67;
+// how far from its station's left edge each master stands
+const STAND = { pittore: -2, scultore: 0, ingegnere: -4, inventore: 1, artigiano: 5 };
+const tradeOf = (look) => look.replace(/\d+$/, "");
+const masterFrame = (look, anim, i) => built[look][masterTable[tradeOf(look)][anim][i][0]];
+
+const decorByName = Object.fromEntries(decorPieces.map((p) => [p.name, p]));
+
+/** The empty room, `W` logical pixels long: the tiles, what hangs on them, and the hearth over the far end. */
+function emptyRoom(W) {
+  const scene = new Img(W * F, TH * F), end = W - HEARTH_W;
+  for (let i = 0; i * TW < W; i++) scene.blit(tiles[tileAt(i)], i * TW * F, 0);
+  for (let i = 0; i * TW < W; i++) for (const [name, x, y] of decorPlan(decorPlanOf, tileAt(i), i)) {
+    // nothing hangs where the hearth's own wall will cover it
+    if (i * TW + x + decorByName[name].w <= end) scene.blit(decorByName[name].frame, (i * TW + x) * F, y * F);
+  }
+  return scene.blit(hearth[1], end * F, 0);
+}
+
+/**
+ * Puts the cast in the scene, layer by layer as the mod does: stations, garzoni behind, masters, garzoni in front, signs.
+ * `cast` is a list of [look, x of the station, its stage, animation, step, sign, garzoni]; a garzone is [prop, dx, in front?, frame].
+ */
+function atWork(scene, cast) {
+  const middle = (look, x) => x + STAND[tradeOf(look)];
+  const garzoniRow = (front) => {
+    for (const [look, x, , , , , kids = []] of cast) for (const [prop, dx, inFront, f] of kids) {
+      if (inFront !== front) continue;
+      const frame = garzoni[tradeOf(look)][garzoneTable[prop].row * GARZONE_COLS + f];
+      scene.blit(frame, (x + dx - GW / 2) * F, ((front ? ROW_FRONT : ROW_BACK) - GARZONE_FOOT) * F);
+    }
   };
-  put("pittore", 86, 2, "craft", 1, "edit", [["bucket", -20, false, 8], ["canvas", -32, true, 9], ["scroll", -44, false, 10]]);
-  put("scultore", 172, 3, "craft", 4, "run", [["chisel", -22, true, 10]]);
-  put("ingegnere", 246, 4, "done", 0, "done", []);
-  put("inventore", 318, 1, "think", 0, "think", [["astrolabe", -20, false, 8], ["sword", -34, true, 10]]);
-  scene.blit(frame("artigiano2", "walk", 0), 30, FLOOR - 41);
+  for (const [look, x, stage] of cast) scene.blit(stations[tradeOf(look)][stage], x * F, (FLOOR + 1 - SH2) * F);
+  garzoniRow(false);
+  for (const [look, x, , anim, i] of cast) scene.blit(masterFrame(look, anim, i), (middle(look, x) - FW / 2) * F, (FLOOR - MASTER_FOOT) * F);
+  garzoniRow(true);
+  // signs are still drawn on the logical grid
+  for (const [look, x, , , , signKind] of cast) scene.blit(signFrames[SIGNS.indexOf(signKind)].scaled(F), (middle(look, x) - 8) * F, (FLOOR - MASTER_FOOT - 11) * F);
+}
+
+/** Writes one mock at the size the mod shows it. */
+function saveMock(name, scene) {
   fs.mkdirSync("preview", { recursive: true });
-  fs.writeFileSync("preview/mock-scene.png", scene.scaled(4).png());
-  console.log("preview/mock-scene.png", W * 4, TH * 4);
+  fs.writeFileSync(`preview/${name}.png`, scene.scaled(EXPORT / F).png());
+  console.log(`preview/${name}.png`, scene.w * EXPORT / F, scene.h * EXPORT / F);
+}
+
+if (process.argv.includes("--mock")) {
+  const scene = emptyRoom(400);
+  atWork(scene, [
+    ["pittore", 86, 2, "craft", 0, "edit", [["bucket", -20, false, 8], ["canvas", -32, true, 10], ["scroll", -44, false, 8]]],
+    ["scultore", 172, 3, "craft", 0, "run", [["chisel", -22, true, 8]]],
+    ["ingegnere", 246, 4, "done", 0, "done"],
+    ["inventore", 318, 1, "think", 0, "think", [["astrolabe", -20, false, 10], ["sword", -34, true, 10]]],
+  ]);
+  // one more comes in through the door
+  scene.blit(masterFrame("artigiano2", "walk", 0), 30 * F, (FLOOR - MASTER_FOOT) * F);
+  saveMock("mock-scene", scene);
+}
+
+if (process.argv.includes("--mock-long")) {
+  const W = 7 * TW;   // the door, the three other tiles twice over, the hearth on the last
+  saveMock("mock-wall", emptyRoom(W));
+  const scene = emptyRoom(W);
+  atWork(scene, [
+    ["pittore", 70, 2, "craft", 0, "edit", [["bucket", -20, false, 8], ["canvas", -32, true, 10]]],
+    ["scultore", 150, 3, "craft", 0, "run", [["chisel", -22, true, 8]]],
+    ["ingegnere", 232, 4, "done", 0, "done"],
+    ["inventore", 312, 4, "think", 0, "think", [["astrolabe", -20, false, 10], ["sword", -34, true, 10]]],
+    ["artigiano", 394, 1, "study", 0, "read", [["crate", -22, false, 8]]],
+    ["pittore", 476, 0, "idle", 0, "idle"],
+    ["artigiano3", 556, 3, "run", 0, "run", [["lantern", -20, true, 8], ["square", -34, false, 10]]],
+    ["scultore", 636, 1, "call", 0, "agent", [["scroll", -22, false, 8]]],
+    ["artigiano2", 712, 2, "blocked", 0, "blocked"],
+  ]);
+  saveMock("mock-long", scene);
 }

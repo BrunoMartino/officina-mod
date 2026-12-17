@@ -1,8 +1,15 @@
-# L'Officina — uma oficina renascentista para o Herdr
+<p align="center">
+  <img src="assets/magna-officina.jpeg" alt="Magna Officina" width="480" />
+</p>
+
+
+# Magna Officina Herdr mod
+
+> Uma oficina renascentista para o Herdr.
 
 Uma layout para o [Herdr](https://herdr.dev) (o app desktop) em que cada agente é um mestre de uma oficina florentina. O mestre entra pela porta quando o agente começa a trabalhar, pega a ferramenta que o agente está usando, e vai embora quando o trabalho acaba. Os sub-agentes são *garzoni*: aprendizes com a cor do mestre, que entram e saem conforme as tarefas que recebem.
 
-![L'Officina](preview.png)
+![Magna Officina](preview.png)
 
 Feita para os agentes do Michelangelo Dev Toolkit — **Pittore**, **Scultore**, **Ingegnere** e **Inventore** — mas funciona com qualquer agente que o Herdr reconheça.
 
@@ -15,6 +22,8 @@ Feita para os agentes do Michelangelo Dev Toolkit — **Pittore**, **Scultore**,
 | **Ingegnere** | gibão verde, barrete preto, compasso | prancheta | o desenho das engrenagens ganha um selo de lacre |
 | **Inventore** | barba branca, túnica vinho, pena | bancada | a máquina voadora ganha asas e é pendurada no teto |
 | qualquer outro (Claude genérico, Codex…) | um artesão de capuz, em três cores de casaco | escrivaninha | a página se enche e vira livro encadernado |
+
+As paredes têm o que uma oficina tem pendurado: flâmulas com o giglio, um brasão, estudos emoldurados, um alaúde, réstias de alho, panelas de cobre. São 16 peças, duas por painel, no alto da parede e atrás de todo mundo: nenhum mestre, garzone ou bancada fica escondido por elas. Um painel que se repete ao longo da sala troca de peças a cada volta. No fim da sala, o fogo da lareira está sempre aceso e se mexendo.
 
 | Estado do agente | Na oficina |
 |---|---|
@@ -48,7 +57,7 @@ E os **sub-agentes** entram como garzoni, cada um com o adereço do que foi faze
 | `cinzel`, `chisel`, `lane`, `implement` | malho e cinzel |
 | `squadra`, `audit`, `review`, `security`, `test` | esquadro |
 | `astrolabio`, `research`, `web` | astrolábio |
-| `avversario`, `adversar`, `critic`, `red team` | florete |
+| `avversario`, `adversar`, `critic`, `red team` | espada larga |
 | `explore`, `find`, `grep` | lanterna |
 | `general`, `task` | caixote |
 | nada disso | o adereço do ofício do mestre |
@@ -184,7 +193,7 @@ mods/officina/
   main.js                  o mod: quem está na sala, onde está, o que desenhar
   lib.js                   funções puras (ofício, adereço, ferramenta, quadro da animação, ensaio)
   sprites.js               GERADO: onde está cada quadro e quanto tempo dura
-  art/*.png                GERADO: 25 folhas de sprites, a 4 pixels por pixel de arte
+  art/*.png                GERADO: 26 folhas de sprites; elenco, sala e decorações a 2 pixels reais por pixel de arte, balões e giglio a 4
   hook/officina-hook.mjs   o hook, um só para Claude Code, Codex e Cursor
   fonts/                   Cinzel (SIL Open Font License)
   roles.json               seu mapa nome -> ofício (opcional)
@@ -198,11 +207,15 @@ RECIPE.md                  a receita, no formato da galeria do Herdr
 
 ## O motor gráfico
 
-Toda a arte é desenhada por código, em Node puro, sem dependências. Nada foi pintado à mão nem gerado por IA de imagem: mudar uma cor ou uma pose é mudar um número e reconstruir.
+A arte do elenco, das bancadas, da sala, das decorações de parede e das chamas da lareira foi gerada por IA de imagem: Qwen-Image 2.1 Turbo, rodando localmente, conduzido pela skill `affresco` e pelo agente Pittore do harness [Basilica Ex Machina](https://github.com/BrunoMartino/Basilica-Ex-Machina). As folhas geradas ficam em `tools/art/generated/raw/`, ao lado dos prompts e das listas da fila que as produziram.
+
+O resto continua sendo código, em Node puro, sem dependências: os 12 balões e o giglio são desenhados pixel a pixel, e é o código que leva cada folha gerada até o mod. Ele tira a cor-chave e as sombras, acha cada figura, reduz para a grade, trava a paleta de cada folha, funde as emendas entre os painéis da parede, repinta o reboco nos tons de nogueira, abre a lareira para a viga e o piso da sala, põe sob o caldeirão as duas chamas que se alternam, recorta as decorações com a sombra que fazem na parede e monta as 26 folhas. O resultado é reproduzível: as mesmas imagens geradas dão as mesmas folhas, byte a byte.
 
 ```sh
-node tools/art/build.mjs           # redesenha tudo em mods/officina/art e reescreve sprites.js
+node tools/art/build.mjs           # recorta e monta tudo em mods/officina/art e reescreve sprites.js
 node tools/art/build.mjs --mock    # e ainda monta preview/mock-scene.png
+node tools/art/build.mjs --mock-long   # preview/mock-long.png e mock-wall.png: sala comprida, com e sem elenco
+node --test                        # os testes do recorte e do contrato entre o build e o mod
 node tools/art/preview.mjs         # preview/design-sheet.png: elenco, bancadas e balões
 sh scripts/install.sh              # leva para o Herdr; a janela recarrega sozinha
 ```
@@ -210,20 +223,20 @@ sh scripts/install.sh              # leva para o Herdr; a janela recarrega sozin
 | Arquivo | O que faz |
 |---|---|
 | `px.mjs` | uma tela de pixels (`Img`): ponto, retângulo, linha, elipse, colagem, contorno, espelho, escala; e um gravador de PNG com o `zlib` do Node |
-| `palette.mjs` | a paleta única, em rampas do escuro ao claro |
-| `rig.mjs` | o esqueleto: pernas, tronco, cabeça, dois braços com ombro e cotovelo, e o que as mãos seguram. Uma pose é um punhado de ângulos |
-| `anim.mjs` | cada animação como lista de `[pose, milissegundos]` |
-| `props.mjs` | as cinco bancadas em cinco estágios, e os balões |
-| `bg.mjs` | a sala: reboco, viga, piso de terracota, porta com o Duomo, janela, estantes, nicho, lareira |
+| `palette.mjs` | a paleta do que é desenhado por código (balões e giglio), em rampas do escuro ao claro |
+| `cut.mjs` | o recorte: lê o PNG gerado, tira a cor-chave e as sombras, acha cada figura, reduz para a grade, tira a paleta por corte mediano e trava as cores |
+| `magna.mjs` | o elenco e a sala: as poses de cada folha, a tabela de animações, o tingimento das roupas, as bancadas, os painéis com as emendas fundidas e o reboco repintado, a lareira e o fogo, e as decorações com o lugar de cada uma em cada painel |
+| `rig.mjs`, `bg.mjs` | as medidas dos quadros, os ofícios e as medidas da sala |
+| `props.mjs` | as medidas das bancadas, os balões e o giglio |
 | `build.mjs` | junta tudo em folhas e escreve o manifesto |
 
 Receitas rápidas:
 
-- **Mudar o visual de um mestre:** edite a entrada dele em `ROLES` (`rig.mjs`): cores da túnica, mangas, calças, cabelo, chapéu.
-- **Mudar ou criar um movimento:** em `anim.mjs`, os ângulos são `[ombro, antebraço]` em graus: `0` para baixo, `90` para a frente, `180` para cima. `ftool` é o que a mão da frente segura, `btool` a de trás, `both` o que as duas seguram.
-- **Uma ferramenta nova na mão:** uma função em `TOOLS` (`rig.mjs`) que recebe a posição da mão e o ângulo.
-- **Um adereço novo de garzone:** uma entrada em `G` e em `PROPS` (`anim.mjs`), e uma regra em `propFor` (`mods/officina/lib.js`).
-- **Maior ou menor:** a arte sai a 4 pixels por pixel (`EXPORT` em `build.mjs`), e o mod desenha nessa mesma escala em pixels inteiros, em qualquer zoom. Para outra escala, mude `EXPORT` e passe `"scale"` nos `props` do bloco em `layouts/officina.json`.
+- **Mudar a cor de uma roupa:** os casacos do artigiano (`COATS`) e as túnicas dos garzoni (`TUNICS`) são tingidos por código em `magna.mjs`: matiz, saturação e luz.
+- **Mudar ou criar um movimento:** em `masterAnims` (`magna.mjs`), cada animação é uma lista de `[pose, milissegundos]`; `^` depois do nome é a pose um pixel acima, `<` é ela espelhada. Uma pose que não existe pede uma folha gerada a mais, ligada em `MASTERS` como `extra`.
+- **Um adereço novo de garzone:** uma folha gerada com quatro poses (dois passos, dois de trabalho) em `tools/art/generated/raw/`, uma entrada em `PROP_SHEETS` (`magna.mjs`) e uma regra em `propFor` (`mods/officina/lib.js`).
+- **Uma decoração nova na parede:** uma figura numa folha gerada, listada em `DECOR_SHEETS` (`magna.mjs`), e um lugar para ela em `HANGS`, dentro de um dos espaços livres de `DECOR_SLOTS`. O build recusa a peça que não cabe no espaço, e um teste recusa a que desce até onde um mestre alcança.
+- **Maior ou menor:** o mod desenha a 4 pixels reais por pixel lógico (`EXPORT` em `build.mjs`), em pixels inteiros, em qualquer zoom. O elenco, as bancadas e a sala são recortados numa grade duas vezes mais fina (`FINE` em `magna.mjs`) e gravados a 2 pixels reais por pixel de arte; os balões e o giglio seguem a 4. Para outra escala, mude `EXPORT` e passe `"scale"` nos `props` do bloco em `layouts/officina.json`.
 
 ## Limites e cuidados
 
@@ -242,6 +255,7 @@ Com o repositório público no GitHub, adicione o tópico `herdr-layout`. Ele ap
 
 ## Créditos
 
-- Arte e código: este repositório.
+- Código: este repositório.
+- Arte: gerada com Qwen-Image 2.1 Turbo, pela skill `affresco` e pelo agente Pittore do harness [Basilica Ex Machina](https://github.com/BrunoMartino/Basilica-Ex-Machina), o harness principal com que este projeto foi feito. Os balões e o giglio são desenhados por código.
 - Fonte das placas: [Cinzel](https://github.com/NDISCOVER/Cinzel), de Natanael Gama, sob a SIL Open Font License (`mods/officina/fonts/LICENSE-Cinzel.txt`).
 - Herdr: https://herdr.dev
