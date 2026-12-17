@@ -1,0 +1,112 @@
+[W] --diffusion-fa is deprecated; use --flash-attn off,diffusion=on instead. --- common.cpp:792
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 6143 MiB):
+  Device 0: NVIDIA GeForce RTX 3060 Laptop GPU, compute capability 8.6, VMM: yes, VRAM: 6143 MiB
+[I] loading diffusion model from '/home/bruno/qwen-image/models/qwen-image-2.1-turbo-Q4_K_M.gguf' --- diffusion_engine.cpp:696
+[I] load /home/bruno/qwen-image/models/qwen-image-2.1-turbo-Q4_K_M.gguf using gguf format --- model_loader.cpp:220
+[I] loading llm from '/home/bruno/qwen-image/models/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf' --- diffusion_engine.cpp:753
+[I] load /home/bruno/qwen-image/models/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf using gguf format --- model_loader.cpp:220
+[I] loading vae from '/home/bruno/qwen-image/models/vae/qwen_image_2.1_vae_bf16.safetensors' --- diffusion_engine.cpp:767
+[I] load /home/bruno/qwen-image/models/vae/qwen_image_2.1_vae_bf16.safetensors using safetensors format --- model_loader.cpp:226
+[I] Version: Qwen Image 2.1  --- diffusion_engine.cpp:981
+[I] Weight type stat:                      f32: 210  |    q8_0: 4    |    q4_K: 316  |    q5_K: 53   |    q6_K: 57   |  iq4_xs: 20   |    bf16: 242   --- diffusion_engine.cpp:1593
+[I] Conditioner weight type stat:          f32: 145  |    q4_K: 153  |    q5_K: 25   |    q6_K: 56   |  iq4_xs: 20    --- diffusion_engine.cpp:1594
+[I] Diffusion model weight type stat:      f32: 65   |    q8_0: 4    |    q4_K: 163  |    q5_K: 28   |    q6_K: 1    |    bf16: 4     --- diffusion_engine.cpp:1595
+[I] VAE weight type stat:                 bf16: 238   --- diffusion_engine.cpp:1596
+[W] no vision weights detected, vision disabled --- llm.hpp:448
+[I] using VAE for encoding / decoding --- model_builders.cpp:230
+[I] conv2d direct auto: CUDA0 -> on (implicit GEMM) --- conv_direct.cpp:153
+[I] conv3d direct auto: CUDA0 -> on (implicit GEMM) --- conv_direct.cpp:153
+[I] total params memory size = 9067.02MB (VRAM 0.00MB, RAM 9067.02MB): text_encoders 4417.64MB(RAM), diffusion_model 4005.00MB(RAM), vae 644.38MB(RAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1461
+[I] running in FLOW mode --- diffusion_engine.cpp:1516
+[I] generate_image 1152x864 --- image.cpp:976
+[I] Using 'qwen' preset for reference images --- diffusion_engine.cpp:3419
+[I] sampling using Euler method --- request.cpp:513
+[I] qwen3vl build cached graph cut plan done (taking 2 ms) --- ggml_graph_cut.cpp:1032
+[I] cpu weight repack: quantized matmul weights use CPU_REPACK (SD_CPU_REPACK=0 to disable) --- model_manager.cpp:1229
+  |#                                                 |   2/397 -   0.00MB/s[K  |#####                                             |  39/397 -   1.65GB/s[K  |##########                                        |  78/397 -   2.63GB/s[K  |#################                                 | 130/397 -   2.56GB/s[K  |####################                              | 156/397 -   2.27GB/s[K  |########################                          | 188/397 -   2.12GB/s[K  |#############################                     | 226/397 -   2.11GB/s[K  |################################                  | 252/397 -   1.98GB/s[K  |###################################               | 272/397 -   1.86GB/s[K  |#####################################             | 287/397 -   1.72GB/s[K  |######################################            | 299/397 -   1.61GB/s[K  |#########################################         | 321/397 -   1.56GB/s[K  |############################################      | 342/397 -   1.51GB/s[K  |###############################################   | 369/397 -   1.51GB/s[K  |##################################################| 397/397 -   1.54GB/s[K
+[I] loading tensors completed, taking 2.80s (read: 0.49s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 2.25s) --- model_loader.cpp:1439
+[I] get_learned_condition completed, taking 13.73s --- image.cpp:686
+[I] generating image: 1/1 - seed 4242 --- image.cpp:1029
+[I] qwen_image_2_1 build cached graph cut plan done (taking 5 ms) --- ggml_graph_cut.cpp:1032
+  |######################################            | 3/4 - 500.00MB/s[K  |##################################################| 4/4 -   5.73GB/s[K
+[I] loading tensors completed, taking 0.01s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |##############                                    |  3/11 -   0.00MB/s[K  |##################################################| 11/11 - 915.32MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 625.00MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 601.99MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |##########################                        | 4/8 -   0.98MB/s[K  |##################################################| 8/8 - 601.99MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 601.99MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 621.90MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 601.99MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 585.00MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 585.00MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |##########################                        | 4/8 -   0.98MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.00MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |##########################                        | 4/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 602.62MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 582.09MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |################################                  | 5/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |##########################                        | 4/8 -   0.98MB/s[K  |##################################################| 8/8 - 592.04MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |##########################                        | 1/2 -   0.00MB/s[K  |##################################################| 2/2 -   5.23GB/s[K
+[I] loading tensors completed, taking 0.01s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |======>                                           | 1/8 -  15.73s/it - ETA 01:50[K[I] qwen_image_2_1 build cached graph cut plan done (taking 2 ms) --- ggml_graph_cut.cpp:1032
+  |============>                                     | 2/8 -   4.62s/it - ETA 01:01[K  |==================>                               | 3/8 -   4.52s/it - ETA 00:41[K  |=========================>                        | 4/8 -   4.48s/it - ETA 00:29[K  |===============================>                  | 5/8 -   4.48s/it - ETA 00:20[K  |=====================================>            | 6/8 -   4.48s/it - ETA 00:12[K  |===========================================>      | 7/8 -   4.48s/it - ETA 00:06[K  |==================================================| 8/8 -   4.48s/it[K
+[I] sampling completed, taking 47.31s --- image.cpp:1062
+[I] generating 1 latent images completed, taking 47.31s --- image.cpp:1074
+[I] decoding 1 latents --- image.cpp:711
+[I] wan_vae build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:1032
+  |##                                                |   3/128 -   0.00MB/s[K  |##################                                |  44/128 - 968.56MB/s[K  |##################################################| 128/128 -   1.18GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.03s, memcpy: 0.00s, convert: 0.34s, copy_to_backend: 0.00s) --- model_loader.cpp:1439
+  |=>                                                |  1/40 -   1.12s/it - ETA 00:43[K  |==>                                               |  2/40 -   4.69it/s - ETA 00:25[K  |===>                                              |  3/40 -   3.77it/s - ETA 00:19[K  |=====>                                            |  4/40 -   3.56it/s - ETA 00:16[K  |======>                                           |  5/40 -   4.72it/s - ETA 00:14[K  |=======>                                          |  6/40 -   4.69it/s - ETA 00:13[K  |========>                                         |  7/40 -   4.72it/s - ETA 00:11[K  |==========>                                       |  8/40 -   4.31it/s - ETA 00:10[K  |===========>                                      |  9/40 -   4.37it/s - ETA 00:10[K  |============>                                     | 10/40 -   4.65it/s - ETA 00:09[K  |=============>                                    | 11/40 -   4.69it/s - ETA 00:08[K  |===============>                                  | 12/40 -   4.63it/s - ETA 00:08[K  |================>                                 | 13/40 -   4.27it/s - ETA 00:08[K  |=================>                                | 14/40 -   4.57it/s - ETA 00:07[K  |==================>                               | 15/40 -   4.67it/s - ETA 00:07[K  |====================>                             | 16/40 -   4.69it/s - ETA 00:06[K  |=====================>                            | 17/40 -   4.50it/s - ETA 00:06[K  |======================>                           | 18/40 -   4.41it/s - ETA 00:06[K  |=======================>                          | 19/40 -   4.55it/s - ETA 00:05[K  |=========================>                        | 20/40 -   4.63it/s - ETA 00:05[K  |==========================>                       | 21/40 -   4.59it/s - ETA 00:05[K  |===========================>                      | 22/40 -   4.50it/s - ETA 00:04[K  |============================>                     | 23/40 -   4.48it/s - ETA 00:04[K  |==============================>                   | 24/40 -   4.55it/s - ETA 00:04[K  |===============================>                  | 25/40 -   4.57it/s - ETA 00:03[K  |================================>                 | 26/40 -   4.57it/s - ETA 00:03[K  |=================================>                | 27/40 -   4.46it/s - ETA 00:03[K  |===================================>              | 28/40 -   4.52it/s - ETA 00:03[K  |====================================>             | 29/40 -   4.55it/s - ETA 00:02[K  |=====================================>            | 30/40 -   4.59it/s - ETA 00:02[K  |======================================>           | 31/40 -   4.48it/s - ETA 00:02[K  |========================================>         | 32/40 -   4.48it/s - ETA 00:02[K  |=========================================>        | 33/40 -   4.50it/s - ETA 00:01[K  |==========================================>       | 34/40 -   4.61it/s - ETA 00:01[K  |===========================================>      | 35/40 -   4.55it/s - ETA 00:01[K  |=============================================>    | 36/40 -   4.52it/s - ETA 00:00[K  |==============================================>   | 37/40 -   4.52it/s - ETA 00:00[K  |===============================================>  | 38/40 -   4.57it/s - ETA 00:00[K  |================================================> | 39/40 -   4.57it/s - ETA 00:00[K  |==================================================| 40/40 -   4.50it/s[K
+[I] latent 1 decoded, taking 9.81s --- image.cpp:777
+[I] decode_first_stage completed, taking 9.81s --- image.cpp:781
+[I] generate_image completed in 70.87s --- image.cpp:1252
+[I] save result image 0 to '/home/bruno/officina-mod/tools/art/generated/raw/garzone-lantern.png' (success) --- main.cpp:513
+[I] 1/1 images saved --- main.cpp:592

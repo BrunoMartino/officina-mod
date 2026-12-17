@@ -1,0 +1,14 @@
+mode: cli
+cmd: /home/bruno/qwen-image/affresco-qwen.sh {prompt_file} {width} {height} {out}
+model: qwen-image-2.1-turbo-Q4_K_M
+out_dir: tools/art/generated
+prompt_style: prose
+prompt_words: 120
+negative_prompt: no
+aspect_via: parameter
+shapes[5]: 1024x1024,1152x864,864x1152,1344x768,768x1344
+input_images: 0
+edit: no
+image_ref: Image {n}
+transparent: key
+max_per_call: 1

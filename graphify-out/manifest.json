@@ -1,0 +1,326 @@
+{
+  "layouts/officina.json": {
+    "mtime": 1797468700.078881,
+    "seen": 1797476484.5741105,
+    "ast_hash": "8adb5892cf1bc6fa7b2fc9451adaf07c",
+    "semantic_hash": ""
+  },
+  "mods/officina/hook/officina-hook.mjs": {
+    "mtime": 1797468700.0914173,
+    "seen": 1797476484.5741155,
+    "ast_hash": "eb1a80ce929c57bec27966246c675936",
+    "semantic_hash": ""
+  },
+  "mods/officina/lib.js": {
+    "mtime": 1797468700.0914173,
+    "seen": 1797476484.5741181,
+    "ast_hash": "64ac0a23db7186bbe466e91aac2a2e9c",
+    "semantic_hash": ""
+  },
+  "mods/officina/main.js": {
+    "mtime": 1797477264.3998244,
+    "seen": 1797477453.2701824,
+    "ast_hash": "847cdad6b128e979ed2b918bc8bd8037",
+    "semantic_hash": ""
+  },
+  "mods/officina/mod.json": {
+    "mtime": 1797468700.0914173,
+    "seen": 1797476484.5741203,
+    "ast_hash": "34615649ac3f83da77ce8a0a66e3f31d",
+    "semantic_hash": ""
+  },
+  "mods/officina/roles.json": {
+    "mtime": 1797468700.0914173,
+    "seen": 1797476484.5741212,
+    "ast_hash": "8a80554c91d9fca8acb82f023de02f11",
+    "semantic_hash": ""
+  },
+  "mods/officina/sprites.js": {
+    "mtime": 1797477432.3038657,
+    "seen": 1797477453.2701879,
+    "ast_hash": "6e46fca88747ee9669a28ab09ddd781a",
+    "semantic_hash": ""
+  },
+  "scripts/install-hooks.mjs": {
+    "mtime": 1797468700.094498,
+    "seen": 1797476484.574123,
+    "ast_hash": "52de4eaffe3986adefebfa2b1060b211",
+    "semantic_hash": ""
+  },
+  "scripts/install.sh": {
+    "mtime": 1797468700.09506,
+    "seen": 1797476484.5741239,
+    "ast_hash": "4bdfdd99415681a8ff37bad8316d188d",
+    "semantic_hash": ""
+  },
+  "themes/officina.json": {
+    "mtime": 1797468700.09506,
+    "seen": 1797476484.5741248,
+    "ast_hash": "cb343889e75cdd11398bc4f010d7d3ea",
+    "semantic_hash": ""
+  },
+  "tools/art/bg.mjs": {
+    "mtime": 1797476751.9859712,
+    "seen": 1797477453.2701986,
+    "ast_hash": "4354b52a98635436c09197d917466400",
+    "semantic_hash": ""
+  },
+  "tools/art/build.mjs": {
+    "mtime": 1797477421.9278648,
+    "seen": 1797477453.2702,
+    "ast_hash": "9e4df0d2a81b27724b7d5690267210f2",
+    "semantic_hash": ""
+  },
+  "tools/art/cut.mjs": {
+    "mtime": 1797477313.864979,
+    "seen": 1797477453.2702017,
+    "ast_hash": "237e8c38612761b267c8f022884c281e",
+    "semantic_hash": ""
+  },
+  "tools/art/magna.mjs": {
+    "mtime": 1797477421.928062,
+    "seen": 1797477453.2702029,
+    "ast_hash": "0b7d62cdc5433d41edc5230bd959b3a8",
+    "semantic_hash": ""
+  },
+  "tools/art/palette.mjs": {
+    "mtime": 1797468700.097055,
+    "seen": 1797476484.5741298,
+    "ast_hash": "8cdaa5053414500afd77e8bf90269ff7",
+    "semantic_hash": ""
+  },
+  "tools/art/preview.mjs": {
+    "mtime": 1797477393.8396056,
+    "seen": 1797477453.2702053,
+    "ast_hash": "6a59b4593561c602905ab89f7fed216e",
+    "semantic_hash": ""
+  },
+  "tools/art/props.mjs": {
+    "mtime": 1797476751.9903336,
+    "seen": 1797477453.2702065,
+    "ast_hash": "f1d41ae05af9238d7dddbff7489a8c1e",
+    "semantic_hash": ""
+  },
+  "tools/art/px.mjs": {
+    "mtime": 1797477421.9277039,
+    "seen": 1797477453.2702074,
+    "ast_hash": "005db0d2317d2142a3df134f239bc5a6",
+    "semantic_hash": ""
+  },
+  "tools/art/rig.mjs": {
+    "mtime": 1797477379.673028,
+    "seen": 1797477453.2702086,
+    "ast_hash": "2371e152587aeff06947aea59220e00c",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797476701.5031312,
+    "seen": 1797477453.2702096,
+    "ast_hash": "8f07df677e1a0777024aaf50f947023f",
+    "semantic_hash": ""
+  },
+  "RECIPE.md": {
+    "mtime": 1797476701.5040588,
+    "seen": 1797477453.2702105,
+    "ast_hash": "9a7363ff37e04b522748ae972c6afabb",
+    "semantic_hash": ""
+  },
+  "mods/officina/fonts/LICENSE-Cinzel.txt": {
+    "mtime": 1797468700.0914173,
+    "seen": 1797476484.574136,
+    "ast_hash": "71aaaa84356ddd9f37068ca044fd6898",
+    "semantic_hash": ""
+  },
+  "layouts/officina.png": {
+    "mtime": 1797468700.0801592,
+    "seen": 1797476484.5741367,
+    "ast_hash": "5dda54987ce4aeed632f0a77b7d8486e",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/garzone-artigiano.png": {
+    "mtime": 1797477430.4878664,
+    "seen": 1797477453.2702143,
+    "ast_hash": "9a8d1627e432dcda8dae9115cafbc285",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/garzone-ingegnere.png": {
+    "mtime": 1797477430.2838664,
+    "seen": 1797477453.2702155,
+    "ast_hash": "d625e84b4a64a773ad4ad14554fbaf30",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/garzone-inventore.png": {
+    "mtime": 1797477430.3918664,
+    "seen": 1797477453.2702167,
+    "ast_hash": "365f55122e8361915b5dc2e35bf5b7e9",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/garzone-pittore.png": {
+    "mtime": 1797477430.0798666,
+    "seen": 1797477453.2702177,
+    "ast_hash": "babe2d17a36063d91c1361fd91bf762e",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/garzone-scultore.png": {
+    "mtime": 1797477430.1863878,
+    "seen": 1797477453.2702186,
+    "ast_hash": "762c7cd899c2efcc10bde0a5dec0de84",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/giglio.png": {
+    "mtime": 1797477432.2998657,
+    "seen": 1797477453.2702196,
+    "ast_hash": "92217fe4cef154c2b7be51622de8ce6d",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/hearth-0.png": {
+    "mtime": 1797477432.2918658,
+    "seen": 1797477453.2702203,
+    "ast_hash": "d7500f0af7ec96b0234a21fcaed22da7",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/hearth-1.png": {
+    "mtime": 1797477432.2998657,
+    "seen": 1797477453.2702212,
+    "ast_hash": "7725753dd02a5049db71331befd26946",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-artigiano.png": {
+    "mtime": 1797477428.403867,
+    "seen": 1797477453.2702224,
+    "ast_hash": "2fa625ba62f5565dd52ee31f4397d660",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-artigiano2.png": {
+    "mtime": 1797477428.6718671,
+    "seen": 1797477453.2702231,
+    "ast_hash": "5320ff1bf4990f7a263457029bad09ad",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-artigiano3.png": {
+    "mtime": 1797477428.963867,
+    "seen": 1797477453.2702243,
+    "ast_hash": "c306ecb5f98e000adfc8592761929c77",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-ingegnere.png": {
+    "mtime": 1797477427.8175588,
+    "seen": 1797477453.2702255,
+    "ast_hash": "64a879d138b7e1f7fb134478da8f0a7e",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-inventore.png": {
+    "mtime": 1797477428.1078672,
+    "seen": 1797477453.2702265,
+    "ast_hash": "4f0708f42e6f18d867430e6fd86d3fdd",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-pittore.png": {
+    "mtime": 1797477427.2278676,
+    "seen": 1797477453.2702272,
+    "ast_hash": "ac1cf9a959a7bb4cd8fec822dd050947",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/master-scultore.png": {
+    "mtime": 1797477427.5318675,
+    "seen": 1797477453.2702284,
+    "ast_hash": "afc05bd66c0c4ff3ed0ed2c385db4713",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/signs.png": {
+    "mtime": 1797477431.2638662,
+    "seen": 1797477453.2702296,
+    "ast_hash": "dd56935c2d318f946385bc1e624688bc",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/station-artigiano.png": {
+    "mtime": 1797477431.2598662,
+    "seen": 1797477453.2702305,
+    "ast_hash": "14df2376f236b598c2dc2eadc478497b",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/station-ingegnere.png": {
+    "mtime": 1797477430.991866,
+    "seen": 1797477453.2702315,
+    "ast_hash": "dfddf475e5d2d25bb584d828781a8677",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/station-inventore.png": {
+    "mtime": 1797477431.1358662,
+    "seen": 1797477453.2702327,
+    "ast_hash": "4e1ca839ecef1c5931404f3d89cc8966",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/station-pittore.png": {
+    "mtime": 1797477430.6838663,
+    "seen": 1797477453.2702339,
+    "ast_hash": "b9f39ca1a94d797f62dd9d488c56cc06",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/station-scultore.png": {
+    "mtime": 1797477430.8318663,
+    "seen": 1797477453.270235,
+    "ast_hash": "5125a9bbe96d583292022015bf219958",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/tile-door.png": {
+    "mtime": 1797477432.2038658,
+    "seen": 1797477453.2702363,
+    "ast_hash": "694f65ce91fbf7485fccd0336315ab6e",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/tile-niche.png": {
+    "mtime": 1797477432.2798657,
+    "seen": 1797477453.2702372,
+    "ast_hash": "9231b589078b3d742aea5a0e63130638",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/tile-shelves.png": {
+    "mtime": 1797477432.2518659,
+    "seen": 1797477453.2702382,
+    "ast_hash": "1272902f5264c705439be746a1e701da",
+    "semantic_hash": ""
+  },
+  "mods/officina/art/tile-windowed.png": {
+    "mtime": 1797477432.2278657,
+    "seen": 1797477453.270239,
+    "ast_hash": "3b522a2f6b7c678ceedf8fc912d98252",
+    "semantic_hash": ""
+  },
+  "preview.png": {
+    "mtime": 1797468700.0914173,
+    "seen": 1797476484.5741594,
+    "ast_hash": "d8d1ec2d6c2b3a657b0f6059cdfeb6a1",
+    "semantic_hash": ""
+  },
+  "preview/design-sheet.png": {
+    "mtime": 1797477405.1310244,
+    "seen": 1797477453.2702415,
+    "ast_hash": "6139b509f45ae38d82186aca84a4c718",
+    "semantic_hash": ""
+  },
+  "preview/mock-scene.png": {
+    "mtime": 1797477432.3638659,
+    "seen": 1797477453.2702425,
+    "ast_hash": "4f8cee2dc6857d6b056b13132140cb68",
+    "semantic_hash": ""
+  },
+  "tests/anim.test.mjs": {
+    "mtime": 1797476818.5968084,
+    "seen": 1797477453.2701926,
+    "ast_hash": "7636314f74e55ca6d642b3cfdf24615f",
+    "semantic_hash": ""
+  },
+  "tests/contract.test.mjs": {
+    "mtime": 1797476800.2668939,
+    "seen": 1797477453.2701938,
+    "ast_hash": "e71153e8707dff3e1f1ba99c2e492934",
+    "semantic_hash": ""
+  },
+  "tests/cut.test.mjs": {
+    "mtime": 1797476713.3803623,
+    "seen": 1797477453.270195,
+    "ast_hash": "ed647a834eb49bcb6166f5874592fdf6",
+    "semantic_hash": ""
+  }
+}
