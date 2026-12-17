@@ -1,8 +1,8 @@
-# Magna Officina Herdr mod
+# Magnani Officina Herdr mod
 
 A Renaissance workshop above your terminals. Every agent is a master at his station: he walks in through the door when his agent starts working, takes up the tool the agent is using, and goes home when the work is done. Sub-agents are garzoni, apprentices in their master's colour, who come and go with the errands they are given.
 
-![Magna Officina](preview.png)
+![Magnani Officina](preview.png)
 
 **What you see:**
 

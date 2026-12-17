@@ -1,4 +1,4 @@
-// Magna Officina: the cast cut from generated pose sheets (tools/art/generated/raw)
+// Magnani Officina: the cast cut from generated pose sheets (tools/art/generated/raw)
 // instead of drawn by the rig. Everything here works on the fine grid: FINE art
 // pixels for each pixel of the room's logical grid, so a sheet written at
 // EXPORT / FINE has the same size on disk and on screen as the one it replaces.

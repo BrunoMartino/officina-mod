@@ -640,7 +640,7 @@ export default class Officina extends View {
           cx.notify();
         })
         .child(image(`${ART}/giglio.png`).w(T(11)).h(T(12)).flex_none())
-        .child(div().font_family("Cinzel").font_weight(700).text_size(T(11.5)).text_color(GOLD).child("OFFICINA"))
+        .child(div().font_family("Cinzel").font_weight(700).text_size(T(11.5)).text_color(GOLD).child("MAGNANI OFFICINA"))
         .child(div().text_size(T(11)).text_color(calling ? t.blocked : DIM).child(tally)),
     );
     // Who is further along the wall than the window shows, either way: a count at that

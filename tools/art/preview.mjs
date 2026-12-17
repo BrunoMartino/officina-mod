@@ -1,4 +1,4 @@
-// Dev aid: a contact sheet of the Magna cast on a wall-coloured ground, to judge the cut at a glance.
+// Dev aid: a contact sheet of the Magnani Officina cast on a wall-coloured ground, to judge the cut at a glance.
 //   masters   one row per look: every pose its animations use
 //   garzoni   two rows per trade: each prop's two steps, then its two frames of work
 //   stations  each trade's five stages; after the last, the twelve signs and the lily

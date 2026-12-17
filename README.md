@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="assets/magna-officina.jpeg" alt="Magna Officina" width="480" />
+  <img src="assets/magnani-officina.jpeg" alt="Magnani Officina" width="480" />
 </p>
 
 
-# Magna Officina Herdr mod
+# Magnani Officina Herdr mod
 
 > Uma oficina renascentista para o Herdr.
 
 Uma layout para o [Herdr](https://herdr.dev) (o app desktop) em que cada agente é um mestre de uma oficina florentina. O mestre entra pela porta quando o agente começa a trabalhar, pega a ferramenta que o agente está usando, e vai embora quando o trabalho acaba. Os sub-agentes são *garzoni*: aprendizes com a cor do mestre, que entram e saem conforme as tarefas que recebem.
 
-![Magna Officina](preview.png)
+![Magnani Officina](preview.png)
 
 Feita para os agentes do Michelangelo Dev Toolkit — **Pittore**, **Scultore**, **Ingegnere** e **Inventore** — mas funciona com qualquer agente que o Herdr reconheça.
 
@@ -175,7 +175,7 @@ Sub-agentes de qualquer outro tipo continuam sendo garzoni, e os garzoni de um m
 
 ## Ensaio geral
 
-Para ver tudo sem ter quatro agentes rodando, clique na placa **OFFICINA** no canto inferior esquerdo da cena, ou rode:
+Para ver tudo sem ter quatro agentes rodando, clique na placa **MAGNANI OFFICINA** no canto inferior esquerdo da cena, ou rode:
 
 ```sh
 herdr-app do officina.prova
