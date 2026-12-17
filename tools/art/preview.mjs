@@ -1,36 +1,76 @@
-// Dev aid: a contact sheet of poses on a wall-coloured ground, to look at while drawing.
+// Dev aid: a contact sheet of the Magnani Officina cast on a wall-coloured ground, to judge the cut at a glance.
+//   masters   one row per look: every pose its animations use
+//   garzoni   two rows per trade: each prop's two steps, then its two frames of work
+//   stations  each trade's five stages; after the last, the twelve signs and the lily
+// Drawn on the fine grid like the sheets in mods/officina/art, and saved at the same scale as they are.
+// Run: node tools/art/preview.mjs [out] [scale]
 import fs from "node:fs";
+import path from "node:path";
 import { Img } from "./px.mjs";
 import { P } from "./palette.mjs";
-import { master, garzone, ROLES, FW, FH, GW, GH } from "./rig.mjs";
-import { STATIONS, SW, SH, signs, BW, BH, giglio } from "./props.mjs";
+import { TRADES, FW, FH, GW, GH, MASTER_FOOT, GARZONE_FOOT } from "./rig.mjs";
+import { FINE, LOOKS, PROPS, masterSet, garzoneSet, garzoneTable, GARZONE_COLS, stationSet } from "./magna.mjs";
+import { SW, SH2, signs, giglio } from "./props.mjs";
 
-const out = process.argv[2] ?? "preview/design-sheet.png", K = Number(process.argv[3] ?? 4);
-const roles = Object.keys(ROLES);
-const poses = [
-  {},
-  { eye: "closed" },
-  { legs: [-3, 3], front: [-30, -10], back: [30, 50] },
-  { legs: [3, -3], lift: [0, 1], bob: -1, front: [35, 60], back: [-25, -5] },
-  { front: [70, 95], back: [35, 75], ftool: { kind: "brush" }, btool: { kind: "palette" } },
-  { front: [150, 200], back: [50, 90], ftool: { kind: "mallet", deg: 200 }, btool: { kind: "chisel", deg: 90 } },
-  { front: [60, 90], ftool: { kind: "compass", deg: 60 }, back: [40, 80], btool: { kind: "square", deg: 100 } },
-  { front: [50, 100], back: [45, 95], both: { kind: "scroll" }, eye: "down" },
-  { front: [40, 150], ftool: { kind: "hourglass", sand: 1 }, back: [-30, 40] },
-  { front: [170, 185], mouth: "open", eye: "up" },
-  { front: [-25, 35], back: [-35, 25], mouth: "smile" },
-];
-const gp = [{}, { legs: [-2, 2], front: [-25, -5], back: [25, 40] }, { front: [60, 90], ftool: { kind: "sword", deg: 90 } }, { front: [50, 150], ftool: { kind: "lantern" } },
-  { front: [40, 90], back: [35, 85], both: { kind: "crate" } }, { front: [70, 150], ftool: { kind: "astrolabe", deg: 150 }, eye: "up" }, { front: [30, 20], ftool: { kind: "bucket" } }, { front: [50, 90], both: { kind: "canvas" } },
-  { front: [50, 100], back: [40, 90], both: { kind: "scroll" } }, { front: [120, 170], ftool: { kind: "mallet", deg: 170 }, back: [40, 80], btool: { kind: "chisel", deg: 100 } }, { front: [60, 90], ftool: { kind: "square", deg: 80 } }];
-const W = Math.max(poses.length * FW, 5 * SW * 2 + 20);
-const y1 = roles.length * FH, y2 = y1 + 3 * GH + 6, y3 = y2 + 3 * SH + 8;
-const sheet = new Img(W, y3 + BH + 8);
-sheet.rect(0, 0, sheet.w, sheet.h, P.wall3);
-roles.forEach((r, j) => poses.forEach((p, i) => sheet.blit(master(r, p), i * FW, j * FH)));
-roles.forEach((r, j) => gp.forEach((p, i) => sheet.blit(garzone(r, p, i + j), 4 + (j % 2) * (W / 2) + i * (GW - 6), y1 + 2 + Math.floor(j / 2) * GH)));
-roles.forEach((r, j) => [0, 1, 2, 3, 4].forEach((s) => sheet.blit(STATIONS[r](s), (j % 2) * (W / 2) + 4 + s * (SW + 2), y2 + Math.floor(j / 2) * (SH + 2))));
-signs().forEach((s, i) => sheet.blit(s, 6 + i * (BW + 4), y3 + 2));
-sheet.blit(giglio(), 6 + 12 * (BW + 4) + 6, y3 + 4);
-fs.writeFileSync(out, sheet.scaled(K).png());
-console.log(out, sheet.w * K, sheet.h * K);
+const out = process.argv[2] ?? "preview/design-sheet.png", K = Number(process.argv[3] ?? 2);
+const GAP = 4, MARGIN = 6;
+// frame sizes and foot lines as build.mjs gives them, in fine pixels
+const MASTER = { fw: FW * FINE, fh: FH * FINE, foot: MASTER_FOOT * FINE };
+const GARZONE = { gw: GW * FINE, gh: GH * FINE, foot: GARZONE_FOOT * FINE };
+const STATION = { sw: SW * FINE, sh: SH2 * FINE };
+
+const same = (a, b) => Buffer.compare(a.d, b.d) === 0;
+
+/** The frames that are poses of their own: not an earlier one raised a row, mirrored, or both. */
+function poses(frames) {
+  const copies = (f) => [f.raised(), f.flipped(), f.raised().flipped()];
+  return frames.filter((frame, i) => !frames.slice(0, i).some((earlier) => copies(earlier).some((copy) => same(frame, copy))));
+}
+
+/** Pictures side by side, standing on one line. */
+function strip(imgs, gap = 0) {
+  const w = imgs.reduce((sum, img) => sum + img.w, 0) + gap * (imgs.length - 1);
+  const row = new Img(w, Math.max(...imgs.map((img) => img.h)));
+  let x = 0;
+  for (const img of imgs) {
+    row.blit(img, x, row.h - img.h);
+    x += img.w + gap;
+  }
+  return row;
+}
+
+/** Rows one under the other on the wall's colour. */
+function stack(rows) {
+  const w = Math.max(...rows.map((row) => row.w)) + 2 * MARGIN;
+  const h = rows.reduce((sum, row) => sum + row.h + GAP, 2 * MARGIN - GAP);
+  const page = new Img(w, h);
+  page.rect(0, 0, w, h, P.wall3);
+  let y = MARGIN;
+  for (const row of rows) {
+    page.blit(row, MARGIN, y);
+    y += row.h + GAP;
+  }
+  return page;
+}
+
+/** One trade's garzoni in one animation: every prop's own poses, in the order of the props. */
+function garzoneRow(frames, anim) {
+  return strip(PROPS.flatMap((prop) => {
+    const { row, [anim]: steps } = garzoneTable[prop];
+    return poses(steps.map(([col]) => frames[row * GARZONE_COLS + col]));
+  }));
+}
+
+const masters = LOOKS.map((look) => strip(poses(masterSet(look, MASTER).frames)));
+const garzoni = TRADES.flatMap((trade) => {
+  const frames = garzoneSet(trade, GARZONE);
+  return [garzoneRow(frames, "walk"), garzoneRow(frames, "work")];
+});
+const stations = TRADES.map((trade) => strip(stationSet(trade, STATION)));
+// signs and lily are drawn on the logical grid: enlarged to sit at their true size beside the rest
+const marks = strip([...signs(), giglio()].map((img) => img.scaled(FINE)), GAP);
+
+const page = stack([...masters, ...garzoni, strip(stations.slice(0, 3), GAP), strip([...stations.slice(3), marks], GAP)]);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, page.scaled(K).png());
+console.log(out, page.w * K, page.h * K);

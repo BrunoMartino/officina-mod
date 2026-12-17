@@ -13,14 +13,16 @@ import { View, div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, spaces, theme, settings, props, run, exec, window, appHome, checking, setAgentOrder, readTextFile, watchFolder, nextCommand } from "herdr";
 import * as fs from "fs/promises";
-import { MASTER, GARZONE, STATION, SIGN, ROOM } from "./sprites.js";
+import { MASTER, GARZONE, STATION, SIGN, ROOM, DECOR } from "./sprites.js";
 import { STAND, TITLE, tradeOf, subTrade, propFor, toolShow, toolLabel, clean, frameAt, along, layoutWall, rehearsal, addressOf, DUMP, parseDump, shiftTimes } from "./lib.js";
 
 const ART = "mods/officina/art";
 const DOOR = 24;             // the middle of the doorway (art px)
 const LEFT = 60;             // the wall is free from here on
-const FLOOR = 61;            // the row the masters stand on
-const ROWS = [58, 63];       // garzoni stand a little behind or in front of them
+const FLOOR = 65;            // the row the masters stand on
+const ROWS = [62, 67];       // garzoni stand a little behind or in front of them
+const PLAQUE = 67;           // the name plaques begin on this row, below everyone's feet
+const PLAQUE_H = 5;          // and are this many rows tall: they end on the room's last row
 const WALK = 38;             // ms per art pixel walked
 const GRACE = 12000;         // an idle master lingers this long before he goes home
 const LINGER = 2500;         // a tool stays in hand this long after it was last used
@@ -522,16 +524,25 @@ export default class Officina extends View {
 
     const room = [], stations = [], back = [], mid = [], front = [], signs = [], plaques = [], hud = [];
     const order = ["windowed", "shelves", "niche"];
+    const tileAt = (i) => (i === 0 ? "door" : order[(i - 1) % order.length]);
     for (let i = 0; i * ROOM.tw < span + 1; i++) {
-      const name = i === 0 ? "door" : order[(i - 1) % order.length];
-      room.push(image(`${ART}/tile-${name}.png`).absolute().left(U(i * ROOM.tw)).top(U(0)).w(S(ROOM.tw)).h(S(ROOM.th)));
+      room.push(image(`${ART}/tile-${tileAt(i)}.png`).absolute().left(U(i * ROOM.tw)).top(U(0)).w(S(ROOM.tw)).h(S(ROOM.th)));
+    }
+    // What hangs on the walls, over the tiles and behind everyone: each tile has a few plans of it and
+    // takes the next one every time it comes round again. Nothing hangs where the hearth's own wall will be.
+    const hx = hearth ? (scrolls ? lay.width : W) - ROOM.hearthW : Infinity;
+    for (let i = 0; i * ROOM.tw < span + 1; i++) {
+      const plans = DECOR.plans[tileAt(i)], round = i === 0 ? 0 : Math.floor((i - 1) / order.length);
+      for (const [piece, dx, y] of plans[round % plans.length]) {
+        const { frame, w } = DECOR.pieces[piece], x = i * ROOM.tw + dx;
+        if (x + w <= hx) room.push(cut(`de-${i}-${piece}`, "decor.png", DECOR.cols, DECOR.rows, DECOR.cw, DECOR.ch, frame, x, y));
+      }
     }
     if (hearth) {
-      const hx = (scrolls ? lay.width : W) - ROOM.hearthW;
       room.push(image(`${ART}/hearth-0.png`).absolute().left(U(hx)).top(U(0)).w(S(ROOM.hearthW)).h(S(ROOM.th)));
-      // The fire dances while someone is at work and someone is watching; otherwise it burns low and still.
+      // The fire is always alive, with the room at work or at rest, as long as someone is watching.
       // (A loop redraws the window thirty times a second for as long as it is on screen.)
-      if (live && seen(hx, ROOM.hearthW) && cast.some((c) => c.a.status === "working")) {
+      if (live && seen(hx, ROOM.hearthW)) {
         room.push(image(`${ART}/hearth-1.png`).absolute().left(U(hx)).top(U(0)).w(S(ROOM.hearthW)).h(S(ROOM.th)).loop("opacity", { from: 0.1, to: 1, period: 620 }));
       }
     }
@@ -596,7 +607,7 @@ export default class Officina extends View {
       // The four trades are named; anyone else (plain Claude, Codex...) goes by his program's name.
       const title = act.trade === "artigiano" ? clean(a.program?.name, 24) ?? TITLE.artigiano : TITLE[act.trade];
       plaques.push(
-        h_flex().id(`pl-${address}`).absolute().left(U(centre - wide / 2)).top(U(65)).w(S(wide)).h(S(7)).px(T(7)).gap(T(6)).items_center()
+        h_flex().id(`pl-${address}`).absolute().left(U(centre - wide / 2)).top(U(PLAQUE)).w(S(wide)).h(S(PLAQUE_H)).px(T(7)).gap(T(6)).items_center()
           .bg(a.focused ? "#2a1a0ff2" : "#1c120bd9").border(T(1)).border_color(act.status === "blocked" ? t.blocked : a.focused ? GILT : "#7a5a2a")
           .transition("left", 450).cursor_pointer().hover((s) => s.bg("#3a2616f2")).on_click(click)
           .tooltip([title, where, clean(a.title, 80)].filter(Boolean).join("  \u00b7  "))
@@ -622,14 +633,14 @@ export default class Officina extends View {
     const working = cast.filter((c) => c.a.status === "working").length, calling = cast.filter((c) => c.a.status === "blocked").length;
     const tally = demo ? "prova generale" : cast.length === 0 ? "vuota" : calling ? `${calling} ti chiama` : working ? `${working} al lavoro` : "a riposo";
     plaques.push(
-      h_flex().id("mark").absolute().left(U(2)).top(U(65)).h(S(7)).px(T(6)).gap(T(6)).items_center().bg("#1c120bd9").border(T(1)).border_color(demo ? GILT : "#7a5a2a")
+      h_flex().id("mark").absolute().left(U(2)).top(U(PLAQUE)).h(S(PLAQUE_H)).px(T(6)).gap(T(6)).items_center().bg("#1c120bd9").border(T(1)).border_color(demo ? GILT : "#7a5a2a")
         .cursor_pointer().hover((s) => s.bg("#3a2616f2")).tooltip(demo ? "End the rehearsal" : "Prova generale: a rehearsal with the full cast")
         .on_click((_e, cx) => {
           this.rehearse();
           cx.notify();
         })
         .child(image(`${ART}/giglio.png`).w(T(11)).h(T(12)).flex_none())
-        .child(div().font_family("Cinzel").font_weight(700).text_size(T(11.5)).text_color(GOLD).child("OFFICINA"))
+        .child(div().font_family("Cinzel").font_weight(700).text_size(T(11.5)).text_color(GOLD).child("MAGNANI OFFICINA"))
         .child(div().text_size(T(11)).text_color(calling ? t.blocked : DIM).child(tally)),
     );
     // Who is further along the wall than the window shows, either way: a count at that
@@ -641,7 +652,7 @@ export default class Officina extends View {
       const arrow = div().flex_none().font_weight(700).text_size(T(14)).text_color(GILT).child(left ? "\u2039" : "\u203a");
       const count = div().flex_none().font_family("Cinzel").font_weight(700).text_size(T(11.5)).text_color(hot ? t.blocked : GOLD).child(String(out.length));
       const dots = out.slice(0, 6).map((c) => div().flex_none().w(T(6)).h(T(6)).rounded(T(3)).bg(t[c.a.status] ?? DIM));
-      const el = h_flex().id(`edge-${side}`).absolute().top(H - tall + U(65)).h(S(7)).px(T(7)).gap(T(5)).items_center()
+      const el = h_flex().id(`edge-${side}`).absolute().top(H - tall + U(PLAQUE)).h(S(PLAQUE_H)).px(T(7)).gap(T(5)).items_center()
         .bg("#1c120bf2").border(T(1)).border_color(hot ? t.blocked : GILT)
         .cursor_pointer().hover((s) => s.bg("#3a2616f2"))
         .tooltip(`${names}  \u00b7  roll the wheel over the room, or click`)

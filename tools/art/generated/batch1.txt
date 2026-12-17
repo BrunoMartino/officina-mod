@@ -1,0 +1,5 @@
+master-pittore 1344 768 4242
+master-scultore 1344 768 4242
+master-ingegnere 1344 768 4242
+master-inventore 1344 768 4242
+master-artigiano 1344 768 4242

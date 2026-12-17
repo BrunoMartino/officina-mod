@@ -2,3 +2,14 @@ node_modules/
 .DS_Store
 herdr-shot.png
 *.error
+
+# local agent kit, notes and generator settings (machine paths)
+.claude/
+.affresco/
+drafts/
+
+# the code graph is rebuilt with: graphify update .
+graphify-out/
+
+# generator logs; the PNGs beside them are the sources the art build reads
+tools/art/generated/raw/*.log

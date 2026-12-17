@@ -1,0 +1,2 @@
+master-ingegnere-extra2 1344 768 4242
+master-inventore-extra2 1344 768 4242
